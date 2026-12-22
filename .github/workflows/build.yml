@@ -18,6 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fdkaac
+      - name: The full FDK AAC library (Ubuntu's own copy cannot make HE-AAC)
+        run: |
+          git clone -q --depth 1 --branch v2.0.3 https://github.com/mstorsjo/fdk-aac.git /tmp/fdk
+          cmake -S /tmp/fdk -B /tmp/fdk/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON > /dev/null
+          cmake --build /tmp/fdk/build -j4 > /dev/null
+          cp -a /tmp/fdk/build/libfdk-aac.so* /tmp/ && ls -la /tmp/libfdk-aac.so*
+          echo "LD_LIBRARY_PATH=/tmp" >> "$GITHUB_ENV"
       - run: curl -sS --fail --retry 5 -A "Mozilla/5.0" -o src.zip "https://everyayah.com/data/${{ matrix.folder }}/000_versebyverse.zip" && ls -la src.zip
       - run: python3 build.py src.zip out 001001 002255 114006
       - run: python3 build.py src.zip out && ls out | wc -l && du -sh out
