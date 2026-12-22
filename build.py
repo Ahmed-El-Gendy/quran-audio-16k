@@ -15,6 +15,8 @@ with zipfile.ZipFile(src) as z:
             open("mp3/" + n.split("/")[-1], "wb").write(z.read(n))
 
 RATE = 32000
+# 60 ms of silence after each ayah, so that no decoder can cut its last sound
+TAIL = bytes(2 * RATE * 60 // 1000)
 
 def run(cmd, data=None):
     r = subprocess.run(cmd, input=data, capture_output=True)
@@ -30,10 +32,14 @@ def stats(raw):
 
 def one(name):
     raw = pcm(f"mp3/{name}.mp3"); target = f"m4a/{name}.m4a"
-    run(["fdkaac", "-S", "2", "-p", "5", "-b", "16000", "--moov-before-mdat", "--raw", "--raw-channels", "1", "--raw-rate", str(RATE),
-         "--raw-format", "S16L", "-s", "-o", target, "-"], raw)
+    run(["fdkaac", "-S", "-p", "5", "-b", "16000", "-G", "2", "--moov-before-mdat", "-R", "--raw-channels", "1", "--raw-rate", str(RATE),
+         "--raw-format", "S16L", "-o", target, "-"], raw + TAIL)
     s0, v0 = stats(raw); s1, v1 = stats(pcm(target))
     return name, os.path.getsize(target), s0, s1, v1 - v0
+
+if len(sys.argv) > 3:  # try a few ayahs only
+    for n in sys.argv[3:]: print(one(n))
+    sys.exit()
 
 names = [f"{s:03d}{a:03d}" for s, n in enumerate(VERSES, 1) for a in range(1, n + 1)]
 with ThreadPoolExecutor(os.cpu_count()) as pool:

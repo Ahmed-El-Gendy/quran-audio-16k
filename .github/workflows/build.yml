@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fdkaac
       - run: curl -sS --fail --retry 5 -A "Mozilla/5.0" -o src.zip "https://everyayah.com/data/${{ matrix.folder }}/000_versebyverse.zip" && ls -la src.zip
+      - run: python3 build.py src.zip out 001001 002255 114006
       - run: python3 build.py src.zip out && ls out | wc -l && du -sh out
       - name: Release
         env:
