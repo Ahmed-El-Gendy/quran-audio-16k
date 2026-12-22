@@ -1,0 +1,28 @@
+name: build
+on:
+  push:
+    branches: [main]
+    paths: [build.py, .github/workflows/build.yml]
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: husary, folder: Husary_64kbps, name: Mahmoud Khalil Al-Husary}
+          - {id: abdul_basit, folder: Abdul_Basit_Murattal_64kbps, name: Abdul Basit Abdus-Samad (murattal)}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fdkaac
+      - run: curl -sS --fail --retry 5 -A "Mozilla/5.0" -o src.zip "https://everyayah.com/data/${{ matrix.folder }}/000_versebyverse.zip" && ls -la src.zip
+      - run: python3 build.py src.zip out && ls out | wc -l && du -sh out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ matrix.id }}-16k-v1" --title "${{ matrix.name }}, 16 kbps" --notes "HE-AAC mono 16 kbps, made from https://everyayah.com/data/${{ matrix.folder }}/. See the README." --target "$GITHUB_SHA"
+          gh release upload "${{ matrix.id }}-16k-v1" out/*
