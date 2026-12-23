@@ -1,0 +1,28 @@
+name: adhkar
+on:
+  push:
+    branches: [main]
+    paths: [adhkar.py, adhkar.txt, .github/workflows/adhkar.yml]
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fdkaac
+      - name: The full FDK AAC library (Ubuntu's own copy cannot make HE-AAC)
+        run: |
+          git clone -q --depth 1 --branch v2.0.3 https://github.com/mstorsjo/fdk-aac.git /tmp/fdk
+          cmake -S /tmp/fdk -B /tmp/fdk/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON > /dev/null
+          cmake --build /tmp/fdk/build -j4 > /dev/null
+          cp -a /tmp/fdk/build/libfdk-aac.so* /tmp/
+          echo "LD_LIBRARY_PATH=/tmp" >> "$GITHUB_ENV"
+      - run: python3 adhkar.py out && ls -la out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create adhkar-16k-v1 --latest=false --title "Hisn al-Muslim recordings, 16 kbps" --notes "HE-AAC mono 16 kbps, made from https://www.hisnmuslim.com/audio/ar/. See the README." --target "$GITHUB_SHA"
+          gh release upload adhkar-16k-v1 out/*
