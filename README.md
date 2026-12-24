@@ -8,11 +8,11 @@ slow internet.
 | Mahmoud Khalil Al-Husary | https://everyayah.com/data/Husary_64kbps/ | release `husary-16k-v1` |
 | Abdul Basit Abdus-Samad (murattal) | https://everyayah.com/data/Abdul_Basit_Murattal_64kbps/ | release `abdul_basit-16k-v1` |
 
-And the adhkar of Hisn al-Muslim, 259 recordings:
+And the adhkar of Hisn al-Muslim, 259 recordings, published by [IslamHouse.com](https://islamhouse.com/ar/audios/263352/):
 
 | Recordings | Source (MP3) | Files here |
 |---|---|---|
-| Hisn al-Muslim, read by Hamad al-Duraihim (حمد الدريهم, as named in the files) | https://www.hisnmuslim.com/audio/ar/ | release `adhkar-16k-v1` |
+| Hisn al-Muslim, read by Hamad al-Duraihim (حمد الدريهم) | [IslamHouse.com](https://islamhouse.com/ar/audios/263352/); the files were taken from https://www.hisnmuslim.com/audio/ar/ | release `adhkar-16k-v1` |
 
 Only the file size was changed: HE-AAC, mono, 16 kbps, one `.m4a` per ayah or dhikr. Nothing was cut, joined or edited.
 
@@ -25,6 +25,7 @@ The adhkar are in one file, `adhkar.pack`, in the order of `sizes.txt`; the numb
 
 ## Rights
 The recordings belong to their owners. They are shared here free of charge, for listening to the Quran and the adhkar, with no ads.
+The adhkar recordings are used under the [usage policy of IslamHouse.com](https://github.com/IslamHouse-API/multilingual-quran-hadith-islamic-content-database-api-hub#-what-is-allowed): the source is named and the reading is not changed. IslamHouse did not make or review these small copies.
 If you own the rights to one of them and want it removed, please open an issue and it will be removed.
 
 `build.py`, `adhkar.py` and the workflows in this repository make the files.
