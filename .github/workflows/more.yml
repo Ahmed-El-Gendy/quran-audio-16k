@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ids: ['1293', '1296 1297', '1305 1306', '1033 1050 1233']
+        ids: ['1003', '1006 1007', '1015', '1016']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
