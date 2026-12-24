@@ -1,0 +1,44 @@
+# Makes the pack with the added recordings, then two speech models write down what each finished file says.
+# The result is compared with the text of the app by hand; the release adhkar-16k-v2 is made from the artifact "pack".
+name: more
+on:
+  push:
+    branches: [more]
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fdkaac
+      - name: The full FDK AAC library (Ubuntu's own copy cannot make HE-AAC)
+        run: |
+          git clone -q --depth 1 --branch v2.0.3 https://github.com/mstorsjo/fdk-aac.git /tmp/fdk
+          cmake -S /tmp/fdk -B /tmp/fdk/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON > /dev/null
+          cmake --build /tmp/fdk/build -j4 > /dev/null
+          cp -a /tmp/fdk/build/libfdk-aac.so* /tmp/
+          echo "LD_LIBRARY_PATH=/tmp" >> "$GITHUB_ENV"
+      - run: python3 more.py out && ls -la out m4a
+      - uses: actions/upload-artifact@v4
+        with: {name: pack, path: out}
+      - uses: actions/upload-artifact@v4
+        with: {name: m4a, path: m4a}
+  hear:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        ids: ['1293', '1296 1297', '1305 1306', '1033 1050 1233']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: m4a, path: m4a}
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -q faster-whisper transformers && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: for i in ${{ matrix.ids }}; do python3 hear.py heard-$i m4a/$i.m4a; done
+      - run: echo "name=heard $(echo ${{ matrix.ids }} | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: '${{ env.name }}', path: 'heard-*.json'}
